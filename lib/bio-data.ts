@@ -335,6 +335,53 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "ai-video-12k",
+    title: "₹12,000 Client AI Video Workflow (5-Min Playbook)",
+    category: "Client AI Video · ComfyUI",
+    readTime: "15 min · Interactive Playbook",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/ai-video-12k/Slide01-Hook.png",
+    description: "The pro AI video workflow behind 'I made ₹12,000 editing ONE video'. Commercial licensing guide, ChatGPT JSON shot list prompts, ElevenLabs Starter & Kokoro-82M audio mastering, ComfyUI Wan 2.2 / LTX-2 GPU workflow, and delivery QA checklist.",
+    summary: "Complete production blueprint for delivering a client-grade 5-minute AI video: commercial licensing checks, 700-800 word script & shot list prompts, WhisperX timing, image-first ComfyUI rendering, DaVinci Resolve sound mix (-14 LUFS), 10 pro animation principles, and pre-delivery QA.",
+    keySteps: [
+      {
+        heading: "0. Verify commercial licences first",
+        points: [
+          "ElevenLabs Free plan has no commercial licence; use a Paid Starter plan during generation or Apache 2.0 Kokoro-82M.",
+          "Confirm model licences: Wan 2.2 (Apache 2.0), LTX-2 (Community licence), Remotion (free for teams <=3)."
+        ]
+      },
+      {
+        heading: "1. Script, JSON shot list & style bible (ChatGPT)",
+        points: [
+          "Lock a 700-800 word spoken script (140-160 WPM) matching the brief before touching video generation.",
+          "Export a structured shotlist.json with a consistent style bible and separate AI video from motion-graphics shots."
+        ]
+      },
+      {
+        heading: "2. Master voiceover & WhisperX word timing",
+        points: [
+          "Generate in 400-900 char chunks, join with FFmpeg, and normalise voice to -16 LUFS.",
+          "Run WhisperX to generate captions.srt and lock exact start/end durations in shotlist.json."
+        ]
+      },
+      {
+        heading: "3. Image-first GPU visuals in ComfyUI",
+        points: [
+          "Paint keyframes first, fix errors before animating, then render 3-5s clips with Wan 2.2 or LTX-2.",
+          "Conform selects to 1080p unified FPS using FFmpeg before editing."
+        ]
+      },
+      {
+        heading: "4. Edit, ducked sound mix, captions & QA",
+        points: [
+          "Cut on stressed words or action in DaVinci Resolve; duck music -18 to -24 dB under voice.",
+          "Deliver watermarked 720p preview first, batch revisions, verify -14 LUFS export, and complete the 9-point QA checklist."
+        ]
+      }
+    ]
+  },
+  {
     id: "opencore-macos",
     title: "Install macOS on Windows laptop with OpenCore",
     category: "Hardware · Hackintosh",

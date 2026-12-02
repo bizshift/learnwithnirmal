@@ -11,6 +11,7 @@ import InteractiveSmartRoomGuide from '@/components/InteractiveSmartRoomGuide';
 import InteractiveLocalAiVideoGuide from '@/components/InteractiveLocalAiVideoGuide';
 import InteractiveLtxDesktopGuide from '@/components/InteractiveLtxDesktopGuide';
 import InteractiveOpenCoreMacGuide from '@/components/InteractiveOpenCoreMacGuide';
+import InteractiveAiVideo12kGuide from '@/components/InteractiveAiVideo12kGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -80,6 +81,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'opencore-macos') {
     return <InteractiveOpenCoreMacGuide />;
+  }
+
+  if (guide.id === 'ai-video-12k') {
+    return <InteractiveAiVideo12kGuide />;
   }
 
   return (

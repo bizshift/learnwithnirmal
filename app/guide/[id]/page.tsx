@@ -12,6 +12,7 @@ import InteractiveLocalAiVideoGuide from '@/components/InteractiveLocalAiVideoGu
 import InteractiveLtxDesktopGuide from '@/components/InteractiveLtxDesktopGuide';
 import InteractiveOpenCoreMacGuide from '@/components/InteractiveOpenCoreMacGuide';
 import InteractiveAiVideo12kGuide from '@/components/InteractiveAiVideo12kGuide';
+import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHermesGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -85,6 +86,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'ai-video-12k') {
     return <InteractiveAiVideo12kGuide />;
+  }
+
+  if (guide.id === 'deepseek-hermes-website-testing') {
+    return <InteractiveDeepSeekHermesGuide />;
   }
 
   return (

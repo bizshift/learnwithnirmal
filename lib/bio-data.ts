@@ -335,6 +335,39 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "deepseek-hermes-website-testing",
+    title: "Connect DeepSeek Uncensored to Hermes & Test Your Site",
+    category: "Website QA · Hermes Agent",
+    readTime: "10 min · Video & Prompts",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/deepseek-hermes-website-testing/cover.jpg",
+    description: "Beginner guide to connecting a DeepSeek Uncensored API (Venice example) to Hermes Agent, testing your own staging website within strict limits, documenting evidence in website-review.md, and retesting fixes.",
+    summary: "Step-by-step staging website review workflow using Hermes Agent + custom OpenAI-compatible APIs (Venice), PowerShell connectivity checks, browser verification, bounded scope builder, ordered QA/security checks, and troubleshooting matrix.",
+    keySteps: [
+      {
+        heading: "1. Understand the 3 parts & prepare staging workspace",
+        points: [
+          "Pair your chosen model API (e.g. Venice deepseek-v4-1-flash-uncensored) with Hermes Agent and local Chromium browser tools.",
+          "Limit your first test to your own staging host, disposable users A and B, and at most 60 HTTP requests / 3 invalid sign-in checks."
+        ]
+      },
+      {
+        heading: "2. Install Hermes & verify API + browser tools",
+        points: [
+          "Verify your provider base URL, API key, and live model ID via PowerShell before adding them in Hermes Desktop Settings.",
+          "Run a read-only browser check first to confirm Hermes uses real browser actions rather than guessing."
+        ]
+      },
+      {
+        heading: "3. Run ordered checks & review fixes",
+        points: [
+          "Follow checks A through E: working baseline, auth/session boundaries, user A/B separation, harmless inputs (QA-CHECK-001), and code audit.",
+          "Export website-review.md with concrete evidence, patch one issue on a dev branch, and retest F-001 on the updated build."
+        ]
+      }
+    ]
+  },
+  {
     id: "ai-video-12k",
     title: "₹12,000 Client AI Video Workflow (5-Min Playbook)",
     category: "Client AI Video · ComfyUI",

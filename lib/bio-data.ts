@@ -341,8 +341,8 @@ export const FREE_GUIDES: GuideItem[] = [
     readTime: "10 min · Video & Prompts",
     updatedDate: "New Interactive Guide",
     coverImage: "/assets/deepseek-hermes-website-testing/cover.jpg",
-    description: "Beginner guide to connecting a DeepSeek Uncensored API (Venice example) to Hermes Agent, testing your own staging website within strict limits, documenting evidence in website-review.md, and retesting fixes.",
-    summary: "Step-by-step staging website review workflow using Hermes Agent + custom OpenAI-compatible APIs (Venice), PowerShell connectivity checks, browser verification, bounded scope builder, ordered QA/security checks, and troubleshooting matrix.",
+    description: "Beginner guide to connecting DeepSeek Uncensored APIs (Venice, OpenRouter, Experimental AI, TokenRouter) to Hermes Agent, testing your own staging website within strict limits, documenting evidence in website-review.md, and retesting fixes.",
+    summary: "Step-by-step staging website review workflow using Hermes Agent + custom OpenAI-compatible APIs (Venice, OpenRouter, Experimental AI, TokenRouter), PowerShell connectivity checks, browser verification, bounded scope builder, ordered QA/security checks, and troubleshooting matrix.",
     keySteps: [
       {
         heading: "1. Understand the 3 parts & prepare staging workspace",

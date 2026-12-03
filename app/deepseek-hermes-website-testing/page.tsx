@@ -5,7 +5,7 @@ import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHerm
 export const metadata: Metadata = {
   title: 'Connect DeepSeek Uncensored to Hermes and Test Your Website — Guide by Nirmal',
   description:
-    'A beginner guide to connecting a DeepSeek Uncensored API (e.g. Venice) to Hermes Agent, checking your own staging website within strict bounds, documenting evidence in website-review.md, and retesting fixes.',
+    'A beginner guide to connecting DeepSeek Uncensored & compatible APIs (Venice, OpenRouter, Experimental AI, TokenRouter) to Hermes Agent, testing your own staging website within strict bounds, documenting evidence in website-review.md, and retesting fixes.',
   openGraph: {
     title: 'Connect DeepSeek Uncensored to Hermes and Test Your Website',
     description:

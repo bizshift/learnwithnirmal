@@ -24,7 +24,72 @@ import {
 
 const INSTALL_CMD = 'iex (irm https://hermes-agent.nousresearch.com/install.ps1)';
 
-const PS_LIST_MODELS = `$providerBaseUrl = 'https://api.venice.ai/api/v1'
+type ProviderKey = 'venice' | 'openrouter' | 'experimental' | 'tokenrouter';
+
+interface ApiProviderConfig {
+  id: ProviderKey;
+  label: string;
+  endpointLabel: string;
+  baseUrl: string;
+  altBaseUrl?: string;
+  modelExamples: string;
+  docsUrl: string;
+  docsLabel: string;
+  notes: string;
+  cliHint: string;
+}
+
+const API_PROVIDERS: Record<ProviderKey, ApiProviderConfig> = {
+  venice: {
+    id: 'venice',
+    label: 'Venice AI',
+    endpointLabel: 'DeepSeek via Venice',
+    baseUrl: 'https://api.venice.ai/api/v1',
+    modelExamples: 'deepseek-v4-1-flash-uncensored, deepseek-v4-1-flash-1017-uncensored',
+    docsUrl: 'https://docs.venice.ai/getting-started/quick-start',
+    docsLabel: 'Venice Quickstart',
+    notes: 'Privacy-first inference hosting DeepSeek V4.1 Flash Uncensored endpoints. Always copy the live ID returned by /models.',
+    cliHint: 'Add as Custom Endpoint in `hermes model` or Settings -> Providers.',
+  },
+  openrouter: {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    endpointLabel: 'OpenRouter Uncensored / DeepSeek',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    modelExamples: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free, deepseek/deepseek-r1-0528:free, deepseek/deepseek-v4.1-flash',
+    docsUrl: 'https://openrouter.ai/docs/quickstart',
+    docsLabel: 'OpenRouter Docs',
+    notes: 'Unified router natively supported by Hermes (`OPENROUTER_API_KEY`). Hosts free/paid Venice-uncensored & DeepSeek weights plus `provider_routing` controls in config.yaml.',
+    cliHint: 'Set `OPENROUTER_API_KEY` in `~/.hermes/.env` or choose OpenRouter directly inside `hermes model`.',
+  },
+  experimental: {
+    id: 'experimental',
+    label: 'Experimental AI',
+    endpointLabel: 'Experimental AI / Uncensored',
+    baseUrl: 'https://api.experientiallabs.ai/v1',
+    altBaseUrl: 'https://api.silkcompute.com',
+    modelExamples: 'deepseek-v4.1-flash-1017-uncensored, deepseek-v4-1-flash-uncensored',
+    docsUrl: 'https://hermes-agent.nousresearch.com/docs/integrations/providers',
+    docsLabel: 'Hermes Custom Providers',
+    notes: 'Experimental / zero-data-retention providers (such as Experiential Labs or Silk Compute) serving high-context abliterated DeepSeek variants via OpenAI-compatible `/v1` Chat Completions.',
+    cliHint: 'Register under Custom Endpoints or in `~/.hermes/config.yaml` with `transport: chat_completions`.',
+  },
+  tokenrouter: {
+    id: 'tokenrouter',
+    label: 'TokenRouter',
+    endpointLabel: 'TokenRouter Gateway',
+    baseUrl: 'https://api.tokenrouter.io/v1',
+    altBaseUrl: 'https://tokenrouter.me/v1',
+    modelExamples: 'deepseek-v4-flash, deepseek-v4-1-flash-uncensored (or router alias from /models)',
+    docsUrl: 'https://hermes-agent.nousresearch.com/docs/integrations/providers',
+    docsLabel: 'Custom Gateway Guide',
+    notes: 'Multi-provider AI routing gateway for agentic workflows. Keeps your own keys/rules while routing through one OpenAI-compatible `/v1` base URL.',
+    cliHint: 'Select Custom Endpoint in `hermes model` and paste your gateway base URL + key.',
+  },
+};
+
+function buildPsListModels(baseUrl: string): string {
+  return `$providerBaseUrl = '${baseUrl}'
 $providerKeySecure = Read-Host 'Paste your provider API key' -AsSecureString
 $providerKeyText = [System.Net.NetworkCredential]::new('', $providerKeySecure).Password
 $providerHeaders = @{ Authorization = 'Bearer ' + $providerKeyText }
@@ -35,8 +100,9 @@ $modelCatalog = Invoke-RestMethod \`
     -Method Get
 
 $modelCatalog.data |
-    Where-Object { $_.id -match 'deepseek' } |
+    Where-Object { $_.id -match 'deepseek|uncensored|dolphin' } |
     Select-Object id`;
+}
 
 const PS_TEST_CHAT = `$selectedModelId = Read-Host 'Paste an exact model ID from the list'
 
@@ -191,14 +257,18 @@ const REFERENCE_LINKS = [
   { label: 'Hermes Model Providers', url: 'https://hermes-agent.nousresearch.com/docs/integrations/providers' },
   { label: 'Hermes Browser Tools', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/browser' },
   { label: 'Venice API Quickstart', url: 'https://docs.venice.ai/getting-started/quick-start' },
-  { label: 'Venice Model List API', url: 'https://docs.venice.ai/api-reference/endpoint/models/list' },
-  { label: 'Venice Chat API', url: 'https://docs.venice.ai/api-reference/endpoint/chat/completions' },
+  { label: 'OpenRouter Quickstart', url: 'https://openrouter.ai/docs/quickstart' },
+  { label: 'OpenRouter Uncensored Models', url: 'https://openrouter.ai/models?q=uncensored' },
   { label: 'OWASP Web Security Testing Guide', url: 'https://owasp.org/www-project-web-security-testing-guide/' },
 ];
 
 export default function InteractiveDeepSeekHermesGuide() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<ProviderKey>('venice');
+
+  const activeProvider = API_PROVIDERS[selectedProvider];
+  const psListModelsScript = buildPsListModels(activeProvider.baseUrl);
 
   // Video reel state
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -362,8 +432,8 @@ instead of inventing a result.`;
               <div className="text-xs font-bold text-neutral-900 dark:text-white truncate">deepseek-v4-1-flash</div>
             </div>
             <div className="border border-neutral-200 bg-neutral-50 p-2.5 text-center font-mono dark:border-neutral-800 dark:bg-neutral-900/60">
-              <div className="text-[10px] text-neutral-500">PROVIDER API</div>
-              <div className="text-xs font-bold text-neutral-900 dark:text-white">Venice / Compatible</div>
+              <div className="text-[10px] text-neutral-500">API PROVIDERS</div>
+              <div className="text-xs font-bold text-neutral-900 dark:text-white truncate">Venice / OpenRouter / +2</div>
             </div>
             <div className="border border-neutral-200 bg-neutral-50 p-2.5 text-center font-mono dark:border-neutral-800 dark:bg-neutral-900/60">
               <div className="text-[10px] text-neutral-500">AGENT ENGINE</div>
@@ -556,26 +626,47 @@ instead of inventing a result.`;
 
           {/* STEP 04 */}
           <div className="border border-neutral-900 bg-white p-5 shadow-[4px_4px_0px_0px_#000] dark:border-neutral-700 dark:bg-[#161616] dark:shadow-[4px_4px_0px_0px_#fff]">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-mono text-xs font-bold text-neutral-500">
                 <span className="flex h-5 w-5 items-center justify-center bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
                   04
                 </span>
-                <span>API CREDENTIALS &amp; CONNECTIVITY TEST</span>
+                <span>API PROVIDERS &amp; CONNECTIVITY TEST</span>
               </div>
               <a
-                href="https://docs.venice.ai/getting-started/quick-start"
+                href={activeProvider.docsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-mono text-xs text-[#ffcf32] hover:underline"
               >
-                <span>Venice Quickstart</span>
+                <span>{activeProvider.docsLabel}</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
             <h2 className="mt-2 text-lg font-bold text-neutral-950 dark:text-white">
-              Get the Base URL, Key, and Exact Model ID (Venice Example)
+              Choose Your Provider (Venice, OpenRouter, Experimental AI, or TokenRouter)
             </h2>
+            <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+              Select your API provider below to update the Base URL, model examples, PowerShell verification script, and
+              Hermes setup values automatically:
+            </p>
+
+            {/* Provider Tabs */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(Object.keys(API_PROVIDERS) as ProviderKey[]).map((key) => (
+                <button
+                  key={key}
+                  onClick={() => setSelectedProvider(key)}
+                  className={`border px-3 py-1.5 font-mono text-xs font-bold transition-all ${
+                    selectedProvider === key
+                      ? 'border-neutral-900 bg-[#ffcf32] text-neutral-950 shadow-[2px_2px_0px_0px_#000]'
+                      : 'border-neutral-300 bg-neutral-50 text-neutral-700 hover:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300'
+                  }`}
+                >
+                  {API_PROVIDERS[key].label}
+                </button>
+              ))}
+            </div>
 
             <div className="mt-3 overflow-x-auto border border-neutral-200 dark:border-neutral-800">
               <table className="w-full text-left font-mono text-xs">
@@ -583,38 +674,76 @@ instead of inventing a result.`;
                   <tr>
                     <td className="bg-neutral-50 p-2.5 font-bold dark:bg-neutral-900">Base URL</td>
                     <td className="p-2.5">
-                      <code>https://api.venice.ai/api/v1</code> (do not append <code className="text-neutral-500">/chat/completions</code>)
+                      <code className="font-bold text-emerald-700 dark:text-emerald-400">{activeProvider.baseUrl}</code>
+                      {activeProvider.altBaseUrl && (
+                        <span className="ml-2 text-neutral-500">
+                          (or <code>{activeProvider.altBaseUrl}</code>)
+                        </span>
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td className="bg-neutral-50 p-2.5 font-bold dark:bg-neutral-900">Model ID Examples</td>
                     <td className="p-2.5">
-                      <code>deepseek-v4-1-flash-uncensored</code> or <code>deepseek-v4-1-flash-1017-uncensored</code>
+                      <code>{activeProvider.modelExamples}</code>
                     </td>
                   </tr>
                   <tr>
-                    <td className="bg-neutral-50 p-2.5 font-bold dark:bg-neutral-900">Key Matching Rule</td>
-                    <td className="p-2.5 font-sans">
-                      Keep the same provider&apos;s base URL, API key, and live returned model ID together.
-                    </td>
+                    <td className="bg-neutral-50 p-2.5 font-bold dark:bg-neutral-900">Provider Notes</td>
+                    <td className="p-2.5 font-sans text-neutral-700 dark:text-neutral-300">{activeProvider.notes}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
+            {/* Quick All-Providers Comparison Matrix */}
+            <div className="mt-4">
+              <div className="mb-1.5 font-mono text-[11px] font-bold uppercase text-neutral-500">
+                Quick Comparison: Supported OpenAI-Compatible Endpoints
+              </div>
+              <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800">
+                <table className="w-full border-collapse text-left font-mono text-[11px]">
+                  <thead>
+                    <tr className="border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
+                      <th className="p-2">Provider</th>
+                      <th className="p-2">Base URL</th>
+                      <th className="p-2">Uncensored / DeepSeek IDs</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                    {(Object.values(API_PROVIDERS) as ApiProviderConfig[]).map((prov) => (
+                      <tr
+                        key={prov.id}
+                        onClick={() => setSelectedProvider(prov.id)}
+                        className={`cursor-pointer transition-colors ${
+                          selectedProvider === prov.id
+                            ? 'bg-[#ffcf32]/20'
+                            : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/50'
+                        }`}
+                      >
+                        <td className="p-2 font-bold">{prov.label}</td>
+                        <td className="p-2">{prov.baseUrl}</td>
+                        <td className="p-2 font-sans text-neutral-600 dark:text-neutral-400">{prov.modelExamples}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="border border-neutral-900 bg-neutral-950 p-3 font-mono text-[11px] text-neutral-200">
                 <div className="mb-1.5 flex items-center justify-between border-b border-neutral-800 pb-1 text-neutral-400">
-                  <span>1. LIST LIVE DEEPSEEK IDS</span>
+                  <span>1. LIST LIVE MODEL IDS ({activeProvider.label.toUpperCase()})</span>
                   <button
-                    onClick={() => copyText('ps-models', PS_LIST_MODELS)}
+                    onClick={() => copyText('ps-models', psListModelsScript)}
                     className="flex items-center gap-1 text-[#ffcf32] hover:underline"
                   >
                     {copiedKey === 'ps-models' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                     <span>{copiedKey === 'ps-models' ? 'COPIED' : 'COPY'}</span>
                   </button>
                 </div>
-                <pre className="overflow-x-auto leading-relaxed">{PS_LIST_MODELS}</pre>
+                <pre className="overflow-x-auto leading-relaxed">{psListModelsScript}</pre>
               </div>
 
               <div className="border border-neutral-900 bg-neutral-950 p-3 font-mono text-[11px] text-neutral-200">
@@ -646,15 +775,24 @@ instead of inventing a result.`;
                 Settings → Providers → Custom Endpoints
               </h3>
               <ul className="mt-3 space-y-1.5 font-mono text-xs text-neutral-700 dark:text-neutral-300">
-                <li>• <strong>Name:</strong> DeepSeek via Venice</li>
-                <li>• <strong>Base URL:</strong> https://api.venice.ai/api/v1</li>
-                <li>• <strong>API Key:</strong> Your provider key</li>
-                <li>• <strong>Model:</strong> Exact ID verified in Step 04</li>
-                <li>• <strong>API Mode:</strong> Chat Completions</li>
+                <li>
+                  • <strong>Name:</strong> {activeProvider.endpointLabel}
+                </li>
+                <li>
+                  • <strong>Base URL:</strong> {activeProvider.baseUrl}
+                </li>
+                <li>
+                  • <strong>API Key:</strong> Your {activeProvider.label} key
+                </li>
+                <li>
+                  • <strong>Model:</strong> Exact ID verified in Step 04
+                </li>
+                <li>
+                  • <strong>API Mode:</strong> Chat Completions
+                </li>
               </ul>
               <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-400">
-                Click <strong>Test</strong>, save, and verify the active profile. CLI alternative outside a chat:{' '}
-                <code className="bg-neutral-100 px-1 font-mono dark:bg-neutral-800">hermes model</code>.
+                Click <strong>Test</strong>, save, and verify the active profile. CLI note: {activeProvider.cliHint}
               </p>
             </div>
 

@@ -13,6 +13,7 @@ import InteractiveLtxDesktopGuide from '@/components/InteractiveLtxDesktopGuide'
 import InteractiveOpenCoreMacGuide from '@/components/InteractiveOpenCoreMacGuide';
 import InteractiveAiVideo12kGuide from '@/components/InteractiveAiVideo12kGuide';
 import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHermesGuide';
+import InteractiveWordPressHardeningGuide from '@/components/InteractiveWordPressHardeningGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -90,6 +91,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'deepseek-hermes-website-testing') {
     return <InteractiveDeepSeekHermesGuide />;
+  }
+
+  if (guide.id === 'wordpress-hardening-playbook') {
+    return <InteractiveWordPressHardeningGuide />;
   }
 
   return (

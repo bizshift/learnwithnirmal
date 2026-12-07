@@ -335,6 +335,39 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "wordpress-hardening-playbook",
+    title: "WordPress Hardening Playbook (10-Phase Standard)",
+    category: "Security · Infrastructure",
+    readTime: "14 min · Interactive Playbook",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/images/pixel_opensource.jpg",
+    description: "A build-and-operate security standard for WordPress sites that have to survive being found. Covers PHP pinning, uploads PHP execution blocks, 2FA, XML-RPC removal, edge WAF, 3-2-1 backups, custom PHP rules, and incident response.",
+    summary: "Interactive 10-phase WordPress security runbook ordered by real-world attack frequency: copy-paste .user.ini, wp-config, uploads .htaccess, security headers, plugin stack, prepared-statement PHP rules, and quarterly verification pass.",
+    keySteps: [
+      {
+        heading: "Phases 0–2: Runtime, Filesystem & Minimal Plugins",
+        points: [
+          "Pin PHP explicitly (8.3), disable display_errors, enforce least-privilege DB access, and lock wp-config.php (600) + block PHP execution in wp-content/uploads/.",
+          "Delete inactive plugins/themes, leftover readme/zip/bak files, and treat Patchstack/Wordfence vuln alerts as same-day action items."
+        ]
+      },
+      {
+        heading: "Phases 3–6: Authentication, Surface & Edge WAF",
+        points: [
+          "Mandate TOTP 2FA + Limit Login Attempts Reloaded (IP + username), kill xmlrpc.php with 403, and filter anonymous REST user enumeration.",
+          "Deploy Cloudflare proxy + origin firewalling to Cloudflare IP ranges, and enforce HSTS, nosniff, SAMEORIGIN, and Permissions-Policy headers."
+        ]
+      },
+      {
+        heading: "Phases 7–9 & Custom Code: Backups, Monitoring & IR Runbook",
+        points: [
+          "Run immutable off-site 3-2-1 backups with quarterly staging restore drills, core checksum monitoring, and off-box activity logs.",
+          "Secure bespoke PHP in docroot with prepared statements, session_start() before output, and follow the 8-step incident response sequence if compromised."
+        ]
+      }
+    ]
+  },
+  {
     id: "deepseek-hermes-website-testing",
     title: "Connect DeepSeek Uncensored to Hermes & Test Your Site",
     category: "Website QA · Hermes Agent",

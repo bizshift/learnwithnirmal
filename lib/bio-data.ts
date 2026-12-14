@@ -335,6 +335,39 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "last-ticket-ai-film",
+    title: "45s AI Film With 2 Reference Images (HappyWan Prime)",
+    category: "AI Film · fal.ai",
+    readTime: "7 min · Film & Prompt",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/last-ticket/carousel-cover.png",
+    description: "How I made a 45-second animated Rajinikanth tribute (The Last Ticket) using HappyWan Prime on fal.ai with one character sheet, one storyboard, and one prompt for US$3.15 (~₹291).",
+    summary: "Complete workflow behind the 'Comment WAN' post: watch the 45s 720p film & 54s carousel walkthrough, inspect fal.ai settings, zoom/download the character sheet & 9-panel storyboard, and copy the full 690-line reusable prompt.",
+    keySteps: [
+      {
+        heading: "1. Logline + Character Sheet + 9-Panel Storyboard",
+        points: [
+          "Anchor the film on one connecting visual motif (a bus ticket) across one character reference sheet (Image 1) and one storyboard (Image 2).",
+          "Keep facial geometry recognizable across all age eras while mapping out locations and lighting."
+        ]
+      },
+      {
+        heading: "2. Upload in Order on HappyWan Prime (fal.ai)",
+        points: [
+          "Open alibaba/happy-wan/prime/reference-to-video on fal.ai, upload the character sheet first and storyboard second.",
+          "Specify explicit image roles, timed shots (00:00 to 00:45), audio style (instrumental + SFX, no dialogue), and match UI settings to 720p 16:9 45s Audio On."
+        ]
+      },
+      {
+        heading: "3. Review Output & Cost",
+        points: [
+          "Verify identity consistency, story beat flow, clean hands/motion, and zero unwanted voices before downloading.",
+          "Recorded run cost was US$3.15 (~₹291 on 14 Dec 2026) — always inspect fal.ai live estimates before retrying."
+        ]
+      }
+    ]
+  },
+  {
     id: "wordpress-hardening-playbook",
     title: "WordPress Hardening Playbook (10-Phase Standard)",
     category: "Security · Infrastructure",

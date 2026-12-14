@@ -14,6 +14,7 @@ import InteractiveOpenCoreMacGuide from '@/components/InteractiveOpenCoreMacGuid
 import InteractiveAiVideo12kGuide from '@/components/InteractiveAiVideo12kGuide';
 import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHermesGuide';
 import InteractiveWordPressHardeningGuide from '@/components/InteractiveWordPressHardeningGuide';
+import InteractiveLastTicketGuide from '@/components/InteractiveLastTicketGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -95,6 +96,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'wordpress-hardening-playbook') {
     return <InteractiveWordPressHardeningGuide />;
+  }
+
+  if (guide.id === 'last-ticket-ai-film') {
+    return <InteractiveLastTicketGuide />;
   }
 
   return (

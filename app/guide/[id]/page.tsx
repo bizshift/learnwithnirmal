@@ -15,6 +15,7 @@ import InteractiveAiVideo12kGuide from '@/components/InteractiveAiVideo12kGuide'
 import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHermesGuide';
 import InteractiveWordPressHardeningGuide from '@/components/InteractiveWordPressHardeningGuide';
 import InteractiveLastTicketGuide from '@/components/InteractiveLastTicketGuide';
+import InteractiveN8nIgYoutubeGuide from '@/components/InteractiveN8nIgYoutubeGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -100,6 +101,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'last-ticket-ai-film') {
     return <InteractiveLastTicketGuide />;
+  }
+
+  if (guide.id === 'n8n-instagram-to-youtube') {
+    return <InteractiveN8nIgYoutubeGuide />;
   }
 
   return (

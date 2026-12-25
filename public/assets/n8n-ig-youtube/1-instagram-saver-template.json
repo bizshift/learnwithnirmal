@@ -1,0 +1,409 @@
+{
+  "name": "1 - Instagram Video & Caption Saver",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "7938ceb2-9d3e-4b9d-b518-c5a3cee9e435",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "pagesToFetch",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "248dca4a-139b-46d3-99c5-a9d760145071",
+      "name": "Check Latest Posts Only",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [256, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v23.0/me/accounts?fields=name,instagram_business_account{id,username}&limit=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "id": "4d347235-83c6-43fa-9c2b-2aa4d129f9e9",
+      "name": "Find Instagram Account",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [512, 128]
+    },
+    {
+      "parameters": {},
+      "id": "a90ef93d-ae6c-4f11-a3ca-f316da5f1585",
+      "name": "Run Once: Save All Old Videos",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 256]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m2",
+              "name": "pagesToFetch",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e93686b-a617-4b60-b19d-ef70755618ee",
+      "name": "Check Full History",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [256, 256]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "igUserId",
+              "value": "={{ ($json.data || []).map(p => p.instagram_business_account).filter(a => a && (a.username || '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'YOUR_INSTAGRAM_USERNAME'.toLowerCase().replace(/[^a-z0-9]/g, '')).map(a => a.id)[0] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "p2",
+              "name": "pagesToFetch",
+              "value": "={{ $('Check Latest Posts Only').isExecuted ? 1 : 40 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "37b1cf3f-c1a3-4345-bc01-f50da5ba5514",
+      "name": "Pick Instagram Account",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [752, 128]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.igUserId }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ab73ccb1-634a-4e82-b3c5-a788df970607",
+      "name": "Account Found",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [1008, 128]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v23.0/{{ $json.igUserId }}/media?fields=id,caption,media_type,media_product_type,media_url,permalink,timestamp&limit=50",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.paging.next }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.paging || !$response.body.paging.next }}",
+              "limitPagesFetched": true,
+              "maxRequests": "={{ $json.pagesToFetch }}",
+              "requestInterval": 500
+            }
+          }
+        }
+      },
+      "id": "9ae14528-ed99-438a-84c0-6a83db0aab98",
+      "name": "Fetch Instagram Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1264, 128]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "ca3508b0-7326-4d52-b211-d2a433791523",
+      "name": "One Item per Post",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1504, 128]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.media_type }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "VIDEO"
+            },
+            {
+              "leftValue": "={{ $json.media_url }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "071d8058-ce30-4638-bd06-bdbef5f341c2",
+      "name": "Only Videos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [1760, 128]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YOUR_INSTAGRAM_VIDEOS_TABLE_ID",
+          "cachedResultName": "instagram_videos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ig_media_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "id": "6daa0076-f3cb-4e77-9735-866b444854ca",
+      "name": "Skip Already Saved",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2000, 128]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "timestamp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e4717303-98d4-49bf-80bf-eb7fd9bb673a",
+      "name": "Oldest First",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [2256, 128]
+    },
+    {
+      "parameters": {},
+      "id": "5ca8965e-03b5-45fc-8de7-0a77281bdffb",
+      "name": "All Saved",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [2768, -128]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.media_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "70a45f9c-1c88-4fde-b8e7-b4accebbf0cf",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [2752, 256],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "name": "={{ $('One Video at a Time').item.json.timestamp.slice(0, 10) }}_{{ $('One Video at a Time').item.json.id }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_ARCHIVE_FOLDER_ID",
+          "cachedResultName": "Instagram Archive"
+        },
+        "options": {}
+      },
+      "id": "37e26fe7-2231-44f9-8542-68c758247a17",
+      "name": "Save Video to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [3008, 256]
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ $('One Video at a Time').item.json.caption || '(no caption)' }}\n\n---\nPosted: {{ $('One Video at a Time').item.json.timestamp }}\nLink: {{ $('One Video at a Time').item.json.permalink }}",
+        "name": "={{ $('One Video at a Time').item.json.timestamp.slice(0, 10) }}_{{ $('One Video at a Time').item.json.id }}.txt",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_ARCHIVE_FOLDER_ID",
+          "cachedResultName": "Instagram Archive"
+        },
+        "options": {}
+      },
+      "id": "81c0cdd4-c8f0-4ea7-8e92-81024ab97bff",
+      "name": "Save Caption to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [3264, 256],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YOUR_INSTAGRAM_VIDEOS_TABLE_ID",
+          "cachedResultName": "instagram_videos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ig_media_id": "={{ $('One Video at a Time').item.json.id }}",
+            "posted_at": "={{ $('One Video at a Time').item.json.timestamp }}",
+            "caption": "={{ $('One Video at a Time').item.json.caption || '' }}",
+            "permalink": "={{ $('One Video at a Time').item.json.permalink }}",
+            "post_type": "={{ $('One Video at a Time').item.json.media_product_type }}",
+            "drive_file_id": "={{ $('Save Video to Drive').item.json.id }}",
+            "drive_link": "=https://drive.google.com/file/d/{{ $('Save Video to Drive').item.json.id }}/view",
+            "youtube_status": "pending"
+          }
+        },
+        "options": {}
+      },
+      "id": "b13c603a-81e4-43ac-842c-1c26b92e8dd4",
+      "name": "Add to Video List",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3504, 256]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a0ec9b2f-43c9-4304-91be-3ceb85450add",
+      "name": "One Video at a Time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [2512, 128]
+    },
+    {
+      "parameters": {
+        "content": "## 1 - Instagram Video & Caption Saver\nEvery 15 min this checks your latest posts, saves new videos + captions to Google Drive, and logs them into your `instagram_videos` table with `youtube_status = pending`.\n\n**Setup:** Connect your Facebook Graph API and Google Drive credentials, replace `YOUR_INSTAGRAM_USERNAME` in **Pick Instagram Account**, set `YOUR_ARCHIVE_FOLDER_ID`, and select your `instagram_videos` Data Table.",
+        "height": 260,
+        "width": 560,
+        "color": 4
+      },
+      "id": "52f3fd77-086d-49ff-ab05-3c142128d05f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -336]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 15 Minutes": { "main": [[{ "node": "Check Latest Posts Only", "type": "main", "index": 0 }]] },
+    "Check Latest Posts Only": { "main": [[{ "node": "Find Instagram Account", "type": "main", "index": 0 }]] },
+    "Find Instagram Account": { "main": [[{ "node": "Pick Instagram Account", "type": "main", "index": 0 }]] },
+    "Run Once: Save All Old Videos": { "main": [[{ "node": "Check Full History", "type": "main", "index": 0 }]] },
+    "Check Full History": { "main": [[{ "node": "Find Instagram Account", "type": "main", "index": 0 }]] },
+    "Pick Instagram Account": { "main": [[{ "node": "Account Found", "type": "main", "index": 0 }]] },
+    "Account Found": { "main": [[{ "node": "Fetch Instagram Posts", "type": "main", "index": 0 }]] },
+    "Fetch Instagram Posts": { "main": [[{ "node": "One Item per Post", "type": "main", "index": 0 }]] },
+    "One Item per Post": { "main": [[{ "node": "Only Videos", "type": "main", "index": 0 }]] },
+    "Only Videos": { "main": [[{ "node": "Skip Already Saved", "type": "main", "index": 0 }]] },
+    "Skip Already Saved": { "main": [[{ "node": "Oldest First", "type": "main", "index": 0 }]] },
+    "Oldest First": { "main": [[{ "node": "One Video at a Time", "type": "main", "index": 0 }]] },
+    "Download Video": { "main": [[{ "node": "Save Video to Drive", "type": "main", "index": 0 }]] },
+    "Save Video to Drive": { "main": [[{ "node": "Save Caption to Drive", "type": "main", "index": 0 }]] },
+    "Save Caption to Drive": { "main": [[{ "node": "Add to Video List", "type": "main", "index": 0 }]] },
+    "Add to Video List": { "main": [[{ "node": "One Video at a Time", "type": "main", "index": 0 }]] },
+    "One Video at a Time": {
+      "main": [
+        [{ "node": "All Saved", "type": "main", "index": 0 }],
+        [{ "node": "Download Video", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

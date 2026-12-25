@@ -1,0 +1,255 @@
+{
+  "name": "2 - YouTube Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "038bbc2f-4165-433e-9f69-5159c25efc02",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YOUR_INSTAGRAM_VIDEOS_TABLE_ID",
+          "cachedResultName": "instagram_videos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "youtube_status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "posted_at",
+        "orderByDirection": "ASC"
+      },
+      "id": "0c81a08f-e2c0-4038-a6c5-09723f6fff92",
+      "name": "Get Pending Videos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [256, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YOUR_INSTAGRAM_VIDEOS_TABLE_ID",
+          "cachedResultName": "instagram_videos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "youtube_status",
+              "keyValue": "scheduled"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "2a33f289-e3c9-4f99-bbd4-2cca388ff793",
+      "name": "Get Taken Slots",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [512, 0],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// New Reels (posted after go-live) -> next free 6:00 PM IST.\n// Old videos -> 12:30 PM and 8:30 PM IST, only slots in the next 26 hours (2 a day).\nconst IST = 330 * 60 * 1000;\nconst GO_LIVE = Date.parse('YOUR_GO_LIVE_DATE');\nif (isNaN(GO_LIVE)) throw new Error('Set GO_LIVE in this node, for example 2027-01-01T00:00:00Z');\nconst MIN_LEAD = 20 * 60 * 1000;\nconst HORIZON = 26 * 3600 * 1000;\nconst NEW_SLOT = [18, 0];\nconst OLD_SLOTS = [[12, 30], [20, 30]];\nconst now = Date.now();\n\nconst pending = $('Get Pending Videos').all().map(i => i.json).filter(r => r.drive_file_id);\nconst taken = new Set($('Get Taken Slots').all().map(i => i.json.youtube_publish_at).filter(Boolean).map(d => new Date(d).toISOString()));\n\nconst istToday = new Date(now + IST);\nconst slotAt = (dayOffset, h, m) => Date.UTC(istToday.getUTCFullYear(), istToday.getUTCMonth(), istToday.getUTCDate() + dayOffset, h, m) - IST;\n\nconst fresh = pending.filter(r => new Date(r.posted_at).getTime() >= GO_LIVE);\nconst backlog = pending.filter(r => new Date(r.posted_at).getTime() < GO_LIVE);\nconst out = [];\n\nlet day = 0;\nfor (const r of fresh) {\n  while (day < 90) {\n    const t = slotAt(day, NEW_SLOT[0], NEW_SLOT[1]);\n    const iso = new Date(t).toISOString();\n    if (t > now + MIN_LEAD && !taken.has(iso)) { taken.add(iso); out.push({ ...r, publishAt: iso, source: 'instagram-new' }); break; }\n    day++;\n  }\n}\n\nconst freeOld = [];\nfor (let d = 0; d <= 2; d++) {\n  for (const [h, m] of OLD_SLOTS) {\n    const t = slotAt(d, h, m);\n    const iso = new Date(t).toISOString();\n    if (t > now + MIN_LEAD && t <= now + HORIZON && !taken.has(iso)) freeOld.push(iso);\n  }\n}\nfreeOld.forEach((iso, i) => { if (backlog[i]) out.push({ ...backlog[i], publishAt: iso, source: 'backlog' }); });\n\nreturn out.map(json => ({ json }));"
+      },
+      "id": "0922912f-ae72-484e-a749-98bf4deb4fc4",
+      "name": "Assign Publish Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [752, 0]
+    },
+    {
+      "parameters": {},
+      "id": "0b934399-cd99-45aa-9fc5-4650809f2a06",
+      "name": "Nothing More to Schedule",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1312, -144]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Turn this Instagram Reel caption into YouTube Shorts metadata for the channel \"YOUR_CHANNEL_NAME\" (YOUR_CHANNEL_TOPICS).\n\nInstagram caption:\n\"\"\"\n{{ $json.caption || \"(no caption)\" }}\n\"\"\"\n\nRules:\n- title: max 90 characters, curiosity-driven, end with #Shorts. Keep the caption's language style (English, Tamil or Tanglish).\n- description: 2-4 short lines summarising the video, then \"Subscribe to YOUR_CHANNEL_NAME for more.\", then 3-6 hashtags including #Shorts.\n- Replace Instagram-only calls to action (\"comment X and I'll DM you\", \"link in bio\", \"save this\") with YouTube equivalents (\"comment below\", \"subscribe\").\n- tags: 8-15 comma-separated keywords without #, under 450 characters total.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "7057687e-d0d8-49d5-b3a9-8d3dc935e443",
+      "name": "Write YouTube Title & Description",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [1312, 160]
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "id": "8c0ac478-7a9e-4028-a68e-47a82582be30",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [1264, 352]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"title\": \"I Built This App With AI in One Day #Shorts\", \"description\": \"Hook line...\\n\\nSubscribe for more.\\n\\n#Shorts #AI\", \"tags\": \"ai,app building,no code\" }"
+      },
+      "id": "b84aa7dd-66af-439f-851e-776501cbf7c3",
+      "name": "YouTube Metadata Format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [1440, 352]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('One Upload at a Time').item.json.drive_file_id }}"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "cc7e1d3f-9e82-4442-9925-142c4dd71a99",
+      "name": "Download Video from Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [1600, 160]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ ($('Write YouTube Title & Description').item.json.output.title || 'New video #Shorts').slice(0, 100) }}",
+        "regionCode": "IN",
+        "categoryId": "28",
+        "options": {
+          "description": "={{ $('Write YouTube Title & Description').item.json.output.description }}",
+          "embeddable": true,
+          "notifySubscribers": true,
+          "privacyStatus": "private",
+          "publishAt": "={{ $('One Upload at a Time').item.json.publishAt }}",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $('Write YouTube Title & Description').item.json.output.tags }}"
+        }
+      },
+      "id": "e2b64d88-21ba-4037-976b-37a55d516afc",
+      "name": "Upload & Schedule on YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [1856, 160],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YOUR_INSTAGRAM_VIDEOS_TABLE_ID",
+          "cachedResultName": "instagram_videos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('One Upload at a Time').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "youtube_status": "scheduled",
+            "youtube_video_id": "={{ $json.uploadId }}",
+            "youtube_publish_at": "={{ $('One Upload at a Time').item.json.publishAt }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "ec9e55b3-99f3-4607-a22a-56f2f4aea38e",
+      "name": "Mark as Scheduled",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2112, 160]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "12e466b5-086d-492a-829d-e4916f1f4145",
+      "name": "One Upload at a Time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1072, -128]
+    },
+    {
+      "parameters": {
+        "content": "## 2 - YouTube Scheduler\nReads pending rows from `instagram_videos`, writes a YouTube title/description/tags with Gemini, uploads from Google Drive as Private with a scheduled publishAt time, and marks the row scheduled.\n\n**Setup:** Connect your Google Drive, Gemini, and YouTube OAuth2 credentials, select your `instagram_videos` Data Table, and replace `YOUR_GO_LIVE_DATE` and `YOUR_CHANNEL_NAME`.",
+        "height": 240,
+        "width": 560,
+        "color": 4
+      },
+      "id": "403ec14c-17a1-45f8-a8ee-d6e0005c1c45",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -384]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 30 Minutes": { "main": [[{ "node": "Get Pending Videos", "type": "main", "index": 0 }]] },
+    "Get Pending Videos": { "main": [[{ "node": "Get Taken Slots", "type": "main", "index": 0 }]] },
+    "Get Taken Slots": { "main": [[{ "node": "Assign Publish Slots", "type": "main", "index": 0 }]] },
+    "Assign Publish Slots": { "main": [[{ "node": "One Upload at a Time", "type": "main", "index": 0 }]] },
+    "Write YouTube Title & Description": { "main": [[{ "node": "Download Video from Drive", "type": "main", "index": 0 }]] },
+    "Gemini Model": { "ai_languageModel": [[{ "node": "Write YouTube Title & Description", "type": "ai_languageModel", "index": 0 }]] },
+    "YouTube Metadata Format": { "ai_outputParser": [[{ "node": "Write YouTube Title & Description", "type": "ai_outputParser", "index": 0 }]] },
+    "Download Video from Drive": { "main": [[{ "node": "Upload & Schedule on YouTube", "type": "main", "index": 0 }]] },
+    "Upload & Schedule on YouTube": { "main": [[{ "node": "Mark as Scheduled", "type": "main", "index": 0 }]] },
+    "Mark as Scheduled": { "main": [[{ "node": "One Upload at a Time", "type": "main", "index": 0 }]] },
+    "One Upload at a Time": {
+      "main": [
+        [{ "node": "Nothing More to Schedule", "type": "main", "index": 0 }],
+        [{ "node": "Write YouTube Title & Description", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

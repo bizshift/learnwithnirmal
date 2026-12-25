@@ -335,6 +335,39 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "n8n-instagram-to-youtube",
+    title: "Instagram Reels to YouTube Shorts in n8n (Layman Guide)",
+    category: "Automation · n8n Self-Host",
+    readTime: "10 min · JSON & Setup",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/images/pixel_shortcuts.jpg",
+    description: "Beginner-friendly guide: cheap n8n self-hosting (Hostinger/Hetzner/Oracle/PC), step-by-step Meta & Google Cloud API setup, Gemini metadata writer, and downloadable workflow JSON templates.",
+    summary: "Complete layman step-by-step setup to auto-archive Instagram Reels to Google Drive and schedule them onto YouTube Shorts at fixed IST slots. Includes downloadable Workflow 1 & 2 JSON files, cheap self-hosting comparisons, and live code customizer.",
+    keySteps: [
+      {
+        heading: "1. Install & self-host n8n cheaply (24/7)",
+        points: [
+          "Test free locally via Docker Desktop or run 24/7 for ~₹350-₹500/mo on Hostinger 1-click KVM, Hetzner + Coolify, or Oracle Always Free ARM.",
+          "Include persistent n8n_data volume and Asia/Kolkata timezone so Data Tables and schedules survive restarts."
+        ]
+      },
+      {
+        heading: "2. Connect Meta Business & Google Cloud APIs",
+        points: [
+          "Create 1 Google Cloud project (enable YouTube Data API v3, Drive API, Gmail API), set Audience to 'In production' so logins never expire every 7 days.",
+          "Generate a never-expiring Meta System User token with instagram_basic, pages_show_list, pages_read_engagement, and business_management."
+        ]
+      },
+      {
+        heading: "3. Import JSON workflows & add Drive Drop + Alerts",
+        points: [
+          "Create the instagram_videos Data Table, import the downloadable Saver & YouTube Scheduler JSON templates, and customize placeholders.",
+          "Add Workflow 3 (Drive Drop for Reels blocked due to licensed music) and Workflow 4 (daily 9 AM email & failure alerts)."
+        ]
+      }
+    ]
+  },
+  {
     id: "last-ticket-ai-film",
     title: "45s AI Film With 2 Reference Images (HappyWan Prime)",
     category: "AI Film · fal.ai",

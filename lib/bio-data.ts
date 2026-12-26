@@ -335,6 +335,38 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "openhiggsfield",
+    title: "Run your own AI video studio (OpenHiggsfield)",
+    category: "AI Video · Google Colab",
+    readTime: "5 min · Setup Guide",
+    updatedDate: "New Guide",
+    coverImage: "/assets/openhiggsfield/cover.jpg",
+    description: "Set up OpenHiggsfield on Google Colab in 4 steps and make AI videos with sound, longer films, pictures and voice-overs. No powerful PC or coding needed.",
+    summary: "Open the notebook, pick a GPU, choose Run all, and your own AI video studio opens in the browser. Includes tested prompts, video times, and fixes for common problems.",
+    keySteps: [
+      {
+        heading: "1. Set it up in Google Colab",
+        points: [
+          "Open the notebook, choose an A100 or L4 GPU, then choose Runtime > Run all. These GPUs normally need paid Colab compute units.",
+          "Press Open the studio when the link appears, and keep that link private because it contains your access key."
+        ]
+      },
+      {
+        heading: "2. Make your first video",
+        points: [
+          "In the Studio tab, choose Clip, paste a prompt and press Generate.",
+          "Use Film for videos up to about 100 seconds, Dub for other languages, and Extend to continue a video."
+        ]
+      },
+      {
+        heading: "3. Finish without wasting compute units",
+        points: [
+          "Download the videos you want to keep, then choose Runtime > Disconnect and delete runtime."
+        ]
+      }
+    ]
+  },
+  {
     id: "n8n-instagram-to-youtube",
     title: "Instagram Reels to YouTube Shorts in n8n (Layman Guide)",
     category: "Automation · n8n Self-Host",

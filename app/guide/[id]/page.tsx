@@ -16,6 +16,7 @@ import InteractiveDeepSeekHermesGuide from '@/components/InteractiveDeepSeekHerm
 import InteractiveWordPressHardeningGuide from '@/components/InteractiveWordPressHardeningGuide';
 import InteractiveLastTicketGuide from '@/components/InteractiveLastTicketGuide';
 import InteractiveN8nIgYoutubeGuide from '@/components/InteractiveN8nIgYoutubeGuide';
+import InteractiveOpenHiggsfieldGuide from '@/components/InteractiveOpenHiggsfieldGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -105,6 +106,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'n8n-instagram-to-youtube') {
     return <InteractiveN8nIgYoutubeGuide />;
+  }
+
+  if (guide.id === 'openhiggsfield') {
+    return <InteractiveOpenHiggsfieldGuide />;
   }
 
   return (

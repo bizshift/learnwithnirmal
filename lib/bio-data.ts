@@ -335,6 +335,38 @@ export const FEATURED_PRODUCT = {
 
 export const FREE_GUIDES: GuideItem[] = [
   {
+    id: "set-top-box-resources",
+    title: "Fix Jio STB 'No Internet' on Airtel + Ad-Block Proxy",
+    category: "Home Lab · Networking",
+    readTime: "8 min · Code & Repos",
+    updatedDate: "New Interactive Guide",
+    coverImage: "/assets/images/pixel_pc_console.jpg",
+    description: "Fix Jio Set-Top Box (JMSD200A) 'No Internet' on Airtel Xstream Fiber and block ads on every TV app with a single stdlib Python HTTP proxy — no root, no ADB — plus all 3 community STB repos (Comment SET).",
+    summary: "Complete Jio STB netcheck proxy guide (proxy.py, static LAN IP, silent startup, StevenBlack ad-blocklist) alongside curated community references for Jio AirFiber teardown, Airtel Xstream ADB, and Jio STB sideloading.",
+    keySteps: [
+      {
+        heading: "1. Lock PC static IP & start local proxy.py",
+        points: [
+          "Assign a static LAN IP (e.g. 192.168.1.60) so router DHCP changes don't disconnect your TV.",
+          "Run the zero-dependency proxy.py script on port 8080 and optionally drop a StevenBlack blocklist.txt beside it."
+        ]
+      },
+      {
+        heading: "2. Point Jio STB Ethernet proxy at your PC",
+        points: [
+          "Open Settings -> Network -> Ethernet -> Proxy Settings -> Manual, enter your PC IP and port 8080, save, and power-cycle the STB for 10 seconds.",
+          "The proxy answers api.jio.com/ftth/v1/network/check with HTTP 200 and /generate_204 with 204 while filtering ad domains."
+        ]
+      },
+      {
+        heading: "3. Hardware & sideloading GitHub references (Comment SET)",
+        points: [
+          "Access direct GitHub links for Jio AirFiber teardown (JMSC200A2_J), Airtel Xstream ADB (Skyworth/ARRIS), and Jio STB sideloading."
+        ]
+      }
+    ]
+  },
+  {
     id: "openhiggsfield",
     title: "Run your own AI video studio (OpenHiggsfield)",
     category: "AI Video · Google Colab",

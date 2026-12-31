@@ -17,6 +17,7 @@ import InteractiveWordPressHardeningGuide from '@/components/InteractiveWordPres
 import InteractiveLastTicketGuide from '@/components/InteractiveLastTicketGuide';
 import InteractiveN8nIgYoutubeGuide from '@/components/InteractiveN8nIgYoutubeGuide';
 import InteractiveOpenHiggsfieldGuide from '@/components/InteractiveOpenHiggsfieldGuide';
+import InteractiveSetTopBoxGuide from '@/components/InteractiveSetTopBoxGuide';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -110,6 +111,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   if (guide.id === 'openhiggsfield') {
     return <InteractiveOpenHiggsfieldGuide />;
+  }
+
+  if (guide.id === 'set-top-box-resources') {
+    return <InteractiveSetTopBoxGuide />;
   }
 
   return (
